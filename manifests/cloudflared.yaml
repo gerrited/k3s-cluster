@@ -15,7 +15,11 @@ spec:
     spec:
       containers:
       - name: cloudflared
-        image: cloudflare/cloudflared:2023.8.2
+        image: cloudflare/cloudflared:2026.12.2
+        env:
+        # Default changed to "auto" in 2026.4.0. Keep using IPv4 as before.
+        - name: TUNNEL_EDGE_IP_VERSION
+          value: "4"
         resources:
           requests:
             memory: "64Mi"
@@ -37,9 +41,15 @@ spec:
             # it has an active connection to the edge.
             path: /ready
             port: 2000
-          failureThreshold: 1
+          failureThreshold: 3
           initialDelaySeconds: 10
           periodSeconds: 10
+        # Keeps the old pod running during updates until the new one is connected.
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 2000
+          periodSeconds: 5
         volumeMounts:
         - name: config
           mountPath: /etc/cloudflared/config
