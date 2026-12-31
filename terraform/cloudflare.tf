@@ -21,14 +21,6 @@ resource "cloudflare_record" "argocd" {
   proxied = true
 }
 
-resource "cloudflare_record" "daily-workout" {
-  zone_id = var.cloudflare_zone_id
-  name    = "daily-workout"
-  value   = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
-  type    = "CNAME"
-  proxied = true
-}
-
 # Creates the configuration for the tunnel.
 # Every push to main applies this file and overwrites routes made in the dashboard.
 resource "cloudflare_tunnel_config" "auto_tunnel" {
@@ -38,10 +30,6 @@ resource "cloudflare_tunnel_config" "auto_tunnel" {
     ingress_rule {
       hostname = cloudflare_record.argocd.hostname
       service  = "http://argocd-server.argocd.svc.cluster.local:80"
-    }
-    ingress_rule {
-      hostname = cloudflare_record.daily-workout.hostname
-      service  = "http://daily-workout:80"
     }
     # The DNS records of the following hostnames are not managed by terraform.
     ingress_rule {
