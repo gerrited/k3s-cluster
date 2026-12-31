@@ -21,62 +21,40 @@ resource "cloudflare_record" "argocd" {
   proxied = true
 }
 
-resource "cloudflare_record" "daily-workout" {
-  zone_id = var.cloudflare_zone_id
-  name    = "daily-workout"
-  value   = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
-  type    = "CNAME"
-  proxied = true
-}
-
-resource "cloudflare_record" "burry" {
-  zone_id = var.cloudflare_zone_id
-  name    = "l"
-  value   = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
-  type    = "CNAME"
-  proxied = true
-}
-
-resource "cloudflare_record" "faas" {
-  zone_id = var.cloudflare_zone_id
-  name    = "faas"
-  value   = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
-  type    = "CNAME"
-  proxied = true
-}
-
-resource "cloudflare_record" "k3s" {
-  zone_id = var.cloudflare_zone_id
-  name    = "k3s"
-  value   = "${var.cloudflare_tunnel_id}.cfargotunnel.com"
-  type    = "CNAME"
-  proxied = true
-}
-
 # Creates the configuration for the tunnel.
+# Every push to main applies this file and overwrites routes made in the dashboard.
 resource "cloudflare_tunnel_config" "auto_tunnel" {
   tunnel_id  = var.cloudflare_tunnel_id
   account_id = var.cloudflare_account_id
   config {
     ingress_rule {
-      hostname = cloudflare_record.k3s.hostname
-      service  = "http://dotnet-webapi:80"
-    }
-    ingress_rule {
-      hostname = cloudflare_record.faas.hostname
-      service  = "http://gateway-external.openfaas.svc.cluster.local:8080"
-    }
-    ingress_rule {
       hostname = cloudflare_record.argocd.hostname
       service  = "http://argocd-server.argocd.svc.cluster.local:80"
     }
+    # The DNS records of the following hostnames are not managed by terraform.
     ingress_rule {
-      hostname = cloudflare_record.daily-workout.hostname
-      service  = "http://daily-workout:80"
+      hostname = "foreversports.cc"
+      service  = "http://eversports-frontend:80"
     }
     ingress_rule {
-      hostname = cloudflare_record.burry.hostname
-      service  = "http://burry:80"
+      hostname = "www.foreversports.cc"
+      service  = "http://eversports-frontend:80"
+    }
+    ingress_rule {
+      hostname = "wodch.com"
+      service  = "http://traefik.kube-system.svc.cluster.local:80"
+    }
+    ingress_rule {
+      hostname = "www.wodch.com"
+      service  = "http://traefik.kube-system.svc.cluster.local:80"
+    }
+    ingress_rule {
+      hostname = "lisanne.g11s.cc"
+      service  = "http://pferdenotdienst:80"
+    }
+    ingress_rule {
+      hostname = "fundgrube.g11s.cc"
+      service  = "http://fundgrube:80"
     }
     ingress_rule {
       service = "http_status:404"
